@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sort Sensors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Sort Sensors</h1>
+<a href="index.html" class="btn">Home</a>
+<button class="btn" onclick="sortByTemperature()">Sort by Temperature (High to Low)</button>
+<button class="btn" onclick="sortByTime()">Sort by Time (Newest First)</button>
+<div id="results"></div>
+
+<script>
+async function fetchData(url) {
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    displayResults(data);
+  } catch (error) {
+    document.getElementById('results').innerHTML = '<p>Error fetching data</p>';
+  }
+}
+
+function sortByTemperature() {
+  fetchData('/api/sensors/sort/temperature');
+}
+
+function sortByTime() {
+  fetchData('/api/sensors/sort/time');
+}
+
+function displayResults(sensors) {
+  let html = '<h2>Results:</h2>';
+  if (sensors.length === 0) {
+    html += '<p>No sensors found</p>';
+  } else {
+    html += '<table><tr><th>Sensor ID</th><th>Location</th><th>Temperature</th><th>Humidity</th><th>Status</th><th>Timestamp</th></tr>';
+    sensors.forEach(sensor => {
+      html += `<tr>
+        <td>${sensor.sensorId}</td>
+        <td>${sensor.location}</td>
+        <td>${sensor.temperature}°C</td>
+        <td>${sensor.humidity}%</td>
+        <td>${sensor.status}</td>
+        <td>${new Date(sensor.timestamp).toLocaleString()}</td>
+      </tr>`;
+    });
+    html += '</table>';
+  }
+  html += '<br><button class="btn" onclick="hideResults()">Back</button>';
+  document.getElementById('results').innerHTML = html;
+}
+
+function hideResults() {
+  document.getElementById('results').innerHTML = '';
+}
+</script>
+</body>
+</html>
